@@ -71,8 +71,9 @@ func (h *Handlers) UploadHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Не удалось прочитать файл", http.StatusInternalServerError)
 		return
 	}
+	originalText := string(data)
 
-	result, err := service.DetectAndConvert(string(data))
+	result, err := service.DetectAndConvert(originalText)
 	if err != nil {
 		h.logger.Printf("Conversion error: %v", err)
 		http.Error(w, "Ошибка конвертации", http.StatusInternalServerError)
@@ -93,5 +94,7 @@ func (h *Handlers) UploadHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	fmt.Fprintf(w, "УСПЕШНО!\n")
 	fmt.Fprintf(w, "Файл сохранён как: %s\n\n", filename)
-	fmt.Fprint(w, result)
+
+	fmt.Fprintf(w, "Исходный текст: %s\n", originalText)
+	fmt.Fprintf(w, "Морзе: %s", result)
 }
